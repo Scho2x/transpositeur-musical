@@ -1,0 +1,4 @@
+tests/worker_test_copy.js
+node_modules/
+*.wav
+.DS_Store
