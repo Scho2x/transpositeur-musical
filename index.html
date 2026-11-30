@@ -4,22 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Transpositeur</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: outil de cabine DJ, sobre et précis
    IDEA: l'afficheur de tonalité d'une platine
    PICTURE: grande lecture "8A → 9A" au-dessus de la forme d'onde
-   COLOUR and TYPE: blanc/noir + vermillon, Archivo + Inter
+   COLOUR and TYPE: blanc/noir + vermillon, polices système
    LAYOUT: une colonne, afficheur en tête, réglages, écoute, export */
 :root{color-scheme:light dark;
 --bg:light-dark(#f4f4f2,#111214);--panel:light-dark(#ffffff,#1b1c1f);--ink:light-dark(#141414,#f1f1ee);
 --mute:light-dark(#66666a,#9a9aa0);--line:light-dark(#dcdcd8,#2c2d31);--acc:#ff4b1f;--acc2:light-dark(#ffe3da,#3a1d15);--wave:light-dark(#2a2a2e,#d8d8d4)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
 .wrap{max-width:980px;margin:0 auto;padding:clamp(16px,3vw,36px) max(4vw,14px) 48px}
-h1{font:800 clamp(26px,4vw,36px)/1.05 Archivo,Inter,sans-serif;margin:0 0 4px;letter-spacing:-.01em}
+h1{font:800 clamp(26px,4vw,36px)/1.05 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0 0 4px;letter-spacing:-.01em}
 .sub{color:var(--mute);margin:0 0 20px;font-size:15px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,2.4vw,24px);margin-bottom:14px}
 #drop{border:2px dashed var(--line);border-radius:12px;padding:26px 16px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
@@ -29,10 +27,10 @@ h1{font:800 clamp(26px,4vw,36px)/1.05 Archivo,Inter,sans-serif;margin:0 0 4px;le
 .deck{display:none}
 .has .deck{display:block}.has #drop{padding:12px 16px;text-align:left}.has #drop strong{font-size:15px}
 .readout{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;text-align:center}
-.key{font:800 clamp(40px,9vw,84px)/1 Archivo,Inter,sans-serif;letter-spacing:-.02em;white-space:nowrap}
-.key small{display:block;font:500 14px/1.3 Inter,sans-serif;color:var(--mute);letter-spacing:0;margin-top:6px;white-space:normal}
-.arrow{font:800 clamp(28px,5vw,44px)/1 Archivo,sans-serif;color:var(--acc);text-align:center}
-.arrow small{display:block;font:600 15px/1.2 Inter,sans-serif;margin-top:6px;white-space:nowrap}
+.key{font:800 clamp(40px,9vw,84px)/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.key small{display:block;font:500 14px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--mute);letter-spacing:0;margin-top:6px;white-space:normal}
+.arrow{font:800 clamp(28px,5vw,44px)/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--acc);text-align:center}
+.arrow small{display:block;font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin-top:6px;white-space:nowrap}
 .fig{position:relative;height:110px;margin-top:18px;border-radius:10px;background:light-dark(#f0f0ed,#141518);cursor:pointer;overflow:hidden}
 .fig canvas{position:absolute;inset:0;width:100%;height:100%}
 .meta{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--mute);font-size:13px;margin-top:8px}
@@ -55,7 +53,7 @@ select,input[type=number]{min-height:44px;border-radius:10px;border:1px solid va
 .hint.warn{color:var(--acc)}
 input[type=range]{width:100%;accent-color:var(--acc);height:28px}
 .semi{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center}
-.semi output{font:800 28px/1 Archivo,sans-serif;min-width:3.2ch;text-align:right}
+.semi output{font:800 28px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-width:3.2ch;text-align:right}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .chips button{min-height:36px;padding:0 10px;font-size:14px}
 .compat{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
@@ -65,7 +63,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:28px}
 .status{font-size:14px;color:var(--mute);margin-top:8px;min-height:1.5em}
 .ab{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .ab .t{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px;white-space:nowrap}
-h2{font:800 18px/1.2 Archivo,Inter,sans-serif;margin:0 0 12px}
+h2{font:800 18px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0 0 12px}
 .check{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute);min-height:44px}
 .check input{width:18px;height:18px;accent-color:var(--acc)}
 .duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
@@ -73,11 +71,11 @@ h2{font:800 18px/1.2 Archivo,Inter,sans-serif;margin:0 0 12px}
 .slot:hover,.slot.over{border-color:var(--acc);background:var(--acc2)}
 .slot.full{border-style:solid}
 .slotL{font-size:13px;color:var(--mute);font-weight:600}
-.slotK{font:800 clamp(34px,6vw,52px)/1.1 Archivo,Inter,sans-serif;margin:4px 0}
+.slotK{font:800 clamp(34px,6vw,52px)/1.1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:4px 0}
 .slotN{font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .slotB{font-size:14px;font-weight:600;margin-top:2px;min-height:1.4em}
 .verdict{margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
-.badge{display:inline-block;font:800 20px/1.2 Archivo,Inter,sans-serif;padding:8px 14px;border-radius:10px;margin-bottom:10px}
+.badge{display:inline-block;font:800 20px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:8px 14px;border-radius:10px;margin-bottom:10px}
 .badge.ok{background:var(--ink);color:var(--bg)}
 .badge.mid{border:2px solid var(--acc);color:var(--acc)}
 .badge.bad{background:var(--acc);color:#fff}
@@ -138,7 +136,7 @@ h2{font:800 18px/1.2 Archivo,Inter,sans-serif;margin:0 0 12px}
         <button id="mPlus" aria-label="Plus un demi-ton">+1</button>
       </div>
       <div class="row" style="margin-top:12px">
-        <label>Demi-tons<output id="semiOut" style="font:800 28px/44px Archivo,sans-serif">0</output></label>
+        <label>Demi-tons<output id="semiOut" style="font:800 28px/44px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif">0</output></label>
         <label>Ajustement fin (cents)<input type="number" id="cents" min="-50" max="50" step="1" value="0"></label>
       </div>
       <div class="chips">
