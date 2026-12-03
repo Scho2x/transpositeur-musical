@@ -80,8 +80,18 @@ h2{font:800 18px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin
 .badge.mid{border:2px solid var(--acc);color:var(--acc)}
 .badge.bad{background:var(--acc);color:#fff}
 .verdict ul{margin:0 0 12px;padding-left:20px}.verdict li{margin:4px 0}
+.fltab{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
+.fltab th{text-align:left;font-size:12px;color:var(--mute);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.fltab td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.fltab td.n{max-width:260px;overflow-wrap:anywhere}
+.fltab td.k,.fltab td.p,.fltab td.b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.fltab td.p{font-weight:800;font-size:16px}
+.fltab small{display:block;color:var(--mute);font-size:12px}
+.v{display:inline-block;font-weight:700;font-size:13px;padding:2px 8px;border-radius:6px;white-space:nowrap}
+.v.ok{background:var(--ink);color:var(--bg)}.v.mid{border:1.5px solid var(--acc);color:var(--acc)}.v.bad{background:var(--acc);color:#fff}.v.na{border:1.5px solid var(--line);color:var(--mute)}
 .foot{font-size:12px;color:var(--mute);text-align:center;margin-top:18px}
-@media(max-width:600px){.duo{grid-template-columns:1fr}.readout{grid-template-columns:1fr;gap:4px}.arrow{margin:4px 0}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0 3px 112px}.stack td::before{content:attr(data-l);float:left;width:104px;margin-left:-112px;color:var(--mute);font-size:12px;font-weight:400}.fltab td.n{max-width:none}
+.duo{grid-template-columns:1fr}.readout{grid-template-columns:1fr;gap:4px}.arrow{margin:4px 0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -200,6 +210,44 @@ h2{font:800 18px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin
     <input type="file" id="fileA" accept=".wav,.mp3,audio/wav,audio/mpeg,audio/x-wav" hidden>
     <input type="file" id="fileB" accept=".wav,.mp3,audio/wav,audio/mpeg,audio/x-wav" hidden>
     <div class="verdict" id="verdict"><p class="hint" style="margin:0">Charge les deux morceaux pour obtenir le verdict.</p></div>
+  </div>
+
+  <div class="card" id="flCard">
+    <h2>Préparation FL Studio</h2>
+    <p class="hint" style="margin:-6px 0 14px">Indique la tonalité et le tempo de ton projet, puis dépose tes samples, boucles ou acapellas (fichiers ou dossier entier). Le tableau te donne la valeur à taper dans le pitch du clip FL : FL fait la transposition, avec sa qualité et sans rien figer.</p>
+    <div class="row">
+      <label>Tonalité du projet<select id="flKey"></select></label>
+      <label>Tempo du projet (BPM)<input type="number" id="flBpm" min="40" max="300" step="0.1" value="124" inputmode="decimal"></label>
+      <button id="flRef">Détecter depuis un morceau…</button>
+    </div>
+    <input type="file" id="flRefFile" accept="audio/*,.wav,.mp3,.flac,.ogg,.aif,.aiff" hidden>
+    <div class="slot" id="flDrop" tabindex="0" role="button" aria-label="Ajouter des samples" style="margin-top:14px">
+      <div class="slotL">Samples à analyser</div>
+      <div class="slotN" style="white-space:normal">Glisse des fichiers ou un dossier ici, ou clique pour choisir des fichiers (.wav, .mp3, .flac, .ogg, .aif)</div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button id="flDir">Choisir un dossier…</button>
+      <label>Trier par<select id="flSort">
+        <option value="add">Ordre d'ajout</option>
+        <option value="verdict">Verdict</option>
+        <option value="pitch">Transposition nécessaire</option>
+        <option value="bpm">BPM</option>
+        <option value="name">Nom</option>
+      </select></label>
+    </div>
+    <input type="file" id="flFiles" accept="audio/*,.wav,.mp3,.flac,.ogg,.aif,.aiff" multiple hidden>
+    <input type="file" id="flFolder" webkitdirectory multiple hidden>
+    <div class="status" id="flStatus"></div>
+    <div class="scroll"><table class="fltab stack" id="flTab" hidden>
+      <thead><tr><th>Fichier</th><th>Tonalité</th><th>BPM</th><th>Pitch FL</th><th>Tempo</th><th>Verdict</th></tr></thead>
+      <tbody id="flBody"></tbody>
+    </table></div>
+    <div class="row" id="flActions" style="margin-top:12px" hidden>
+      <button id="flCsv">Exporter le tableau (.csv)</button>
+      <button id="flZip">Copies renommées tonalité + BPM (.zip)</button>
+      <button id="flClear">Vider la liste</button>
+    </div>
+    <p class="hint">Dans FL Studio : Alt/Opt + double-clic sur le clip audio ouvre ses propriétés, où se règlent le pitch (en demi-tons) et le stretch. Les samples sans tonalité nette (batterie, one-shots) sont signalés « percussif » : seule la colonne tempo compte pour eux.</p>
   </div>
 
   <p class="foot">Tempo conservé (vocodeur de phase). Encodage MP3 : LAME (lamejs). Fonctionne hors ligne.</p>
@@ -663,6 +711,158 @@ function verdict(){
   el.addEventListener('dragleave',()=>el.classList.remove('over'));
   el.addEventListener('drop',e=>{e.preventDefault();e.stopPropagation();el.classList.remove('over');$('drop').classList.remove('over');pickCompat(w,e.dataTransfer.files[0])});
 });
+
+/* ---- Préparation FL Studio ---- */
+const AUDIO_RE=/\.(wav|mp3|flac|ogg|aiff?)$/i;
+const FL={rows:[],seq:0,busy:false,queue:[]};
+$('flKey').innerHTML=opts;
+try{const s=JSON.parse(localStorage.getItem('transpo-fl')||'{}');if(s.key)$('flKey').value=s.key;if(s.bpm)$('flBpm').value=s.bpm}catch(e){}
+const flSave=()=>{try{localStorage.setItem('transpo-fl',JSON.stringify({key:$('flKey').value,bpm:$('flBpm').value}))}catch(e){}};
+const f1=v=>(Math.round(v*10)/10).toString().replace('.',',');
+const isUnsure=k=>k[0].c<0.55||k[0].c-k[1].c<0.03;
+function flEval(r){
+  const proj=fromId($('flKey').value),pb=parseFloat(String($('flBpm').value).replace(',','.'))||0;
+  const o={pitch:null,pct:null,mult:1,score:0};
+  if(r.err)return o;
+  const k=r.key[0];o.unsure=isUnsure(r.key);
+  if(!o.unsure){
+    let tpc=proj.pc;if(k.minor!==proj.minor)tpc=k.minor?(proj.pc+9)%12:(proj.pc+3)%12;
+    let d=((tpc-k.pc)%12+12)%12;if(d>=6)d-=12;o.pitch=d;o.target=tpc;
+  }
+  if(r.bpm&&pb){
+    const b=r.bpm.bpm;
+    for(const m of [0.5,2]){const e=Math.abs(Math.log(b*m/pb));if(e<Math.log(1.16)&&e<Math.abs(Math.log(b*o.mult/pb)))o.mult=m}
+    o.pct=(pb/(b*o.mult)-1)*100;
+  }
+  const kp=o.pitch===null?0:Math.abs(o.pitch),tp=o.pct===null?0:Math.abs(o.pct);
+  const ks=kp===0?0:kp<=2?1:kp<=4?2:3,ts=tp<=3?0:tp<=8?1:tp<=16?2:3;
+  o.score=Math.max(ks,ts);
+  o.verdict=['OK tel quel','Facile','Possible','À éviter'][o.score];
+  o.cls=['ok','mid','mid','bad'][o.score];
+  if(o.unsure&&!r.bpm){o.score=4;o.verdict='One-shot';o.cls='na'}
+  return o;
+}
+function flRender(){
+  const body=$('flBody'),rows=FL.rows.slice(),srt=$('flSort').value;
+  const ev=new Map(rows.map(r=>[r,r.done?flEval(r):null]));
+  const key=r=>{const e=ev.get(r);if(!e)return 99;if(srt==='verdict')return r.err?9:e.score;if(srt==='pitch')return e.pitch===null?9:Math.abs(e.pitch);if(srt==='bpm')return r.bpm?r.bpm.bpm:999;return 0};
+  if(srt==='name')rows.sort((a,b)=>a.name.localeCompare(b.name,'fr',{numeric:true}));
+  else if(srt!=='add')rows.sort((a,b)=>key(a)-key(b)||a.id-b.id);
+  body.innerHTML=rows.map(r=>{
+    const n=`<td class="n" data-l="Fichier">${esc(r.name)}</td>`;
+    if(!r.done)return `<tr>${n}<td colspan="5" data-l="">Analyse…</td></tr>`;
+    if(r.err)return `<tr>${n}<td colspan="4" data-l="">Fichier illisible</td><td data-l="Verdict"><span class="v na">Erreur</span></td></tr>`;
+    const e=ev.get(r),k=r.key[0];
+    const kc=e.unsure?`<td class="k" data-l="Tonalité">—<small>percussif / pas nette</small></td>`
+      :`<td class="k" data-l="Tonalité">${camelot(k.pc,k.minor)} · ${keyName(k.pc,k.minor)}</td>`;
+    const bc=`<td class="b" data-l="BPM">${r.bpm?f1(r.bpm.bpm):'—'}${r.bpm?'':'<small>trop court</small>'}</td>`;
+    const pc=`<td class="p" data-l="Pitch FL">${e.pitch===null?'—':e.pitch===0?'0':(e.pitch>0?'+':'')+e.pitch+' st'}${e.pitch?`<small>→ ${camelot(e.target,k.minor)} · ${keyName(e.target,k.minor)}</small>`:''}</td>`;
+    let tc='—';
+    if(e.pct!==null){const pb=parseFloat(String($('flBpm').value).replace(',','.'));
+      tc=Math.abs(e.pct)<0.05?'Aligné':`${e.pct>0?'+':''}${f1(e.pct)} %<small>${f1(r.bpm.bpm)} → ${f1(pb/e.mult)} BPM${e.mult!==1?(e.mult>1?' (calé en double)':' (calé en moitié)'):''}</small>`}
+    return `<tr>${n}${kc}${bc}${pc}<td class="b" data-l="Tempo">${tc}</td><td data-l="Verdict"><span class="v ${e.cls}">${e.verdict}</span></td></tr>`;
+  }).join('');
+  const done=FL.rows.filter(r=>r.done).length;
+  $('flTab').hidden=!FL.rows.length;$('flActions').hidden=!done;
+  $('flStatus').textContent=FL.rows.length?(done<FL.rows.length?`Analyse ${done} / ${FL.rows.length}…`:`${done} fichier${done>1?'s':''} analysé${done>1?'s':''}.`):'';
+}
+async function flPump(){
+  if(FL.busy)return;FL.busy=true;
+  while(FL.queue.length){
+    const r=FL.queue.shift();
+    try{const a=await analyze(r.file);r.key=a.key;r.bpm=a.bpm}catch(err){r.err=true}
+    r.done=true;flRender();
+  }
+  FL.busy=false;
+}
+function flAdd(files){
+  const list=[...files].filter(f=>AUDIO_RE.test(f.name));
+  if(!list.length){$('flStatus').textContent='Aucun fichier audio reconnu (.wav, .mp3, .flac, .ogg, .aif).';return}
+  for(const f of list){const r={id:++FL.seq,file:f,name:f.name,done:false};FL.rows.push(r);FL.queue.push(r)}
+  flRender();flPump();
+}
+async function readEntry(entry,out){
+  if(entry.isFile){await new Promise(res=>entry.file(f=>{out.push(f);res()},()=>res()));return}
+  if(entry.isDirectory){const rd=entry.createReader();
+    for(;;){const batch=await new Promise(res=>rd.readEntries(res,()=>res([])));if(!batch.length)break;for(const e of batch)await readEntry(e,out)}}
+}
+const fd=$('flDrop');
+fd.onclick=()=>$('flFiles').click();
+fd.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('flFiles').click()}};
+fd.addEventListener('dragover',e=>{e.preventDefault();fd.classList.add('over')});
+fd.addEventListener('dragleave',()=>fd.classList.remove('over'));
+fd.addEventListener('drop',async e=>{
+  e.preventDefault();e.stopPropagation();fd.classList.remove('over');$('drop').classList.remove('over');
+  const items=[...(e.dataTransfer.items||[])],entries=items.map(i=>i.webkitGetAsEntry&&i.webkitGetAsEntry()).filter(Boolean);
+  if(entries.length){const out=[];$('flStatus').textContent='Lecture du dossier…';for(const en of entries)await readEntry(en,out);flAdd(out)}
+  else flAdd(e.dataTransfer.files);
+});
+$('flFiles').onchange=e=>{flAdd(e.target.files);e.target.value=''};
+$('flFolder').onchange=e=>{flAdd(e.target.files);e.target.value=''};
+$('flDir').onclick=()=>$('flFolder').click();
+$('flSort').onchange=flRender;
+['flKey','flBpm'].forEach(id=>$(id).addEventListener('input',()=>{flSave();flRender()}));
+$('flRef').onclick=()=>$('flRefFile').click();
+$('flRefFile').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  $('flStatus').textContent='Analyse de '+f.name+'…';
+  try{const a=await analyze(f),k=a.key[0];$('flKey').value=kid(k);if(a.bpm)$('flBpm').value=Math.round(a.bpm.bpm*10)/10;flSave();flRender();
+    $('flStatus').textContent=`Projet réglé sur ${camelot(k.pc,k.minor)} · ${keyName(k.pc,k.minor)}${a.bpm?' · '+f1(a.bpm.bpm)+' BPM':''} (d'après ${f.name}). Vérifie à l'oreille.`}
+  catch(err){$('flStatus').textContent='Fichier illisible.'}
+};
+function saveBlob(blob,filename){
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+}
+$('flCsv').onclick=()=>{
+  const q=s=>'"'+String(s).replace(/"/g,'""')+'"';
+  const lines=[['Fichier','Tonalité','Camelot','BPM','Pitch FL (demi-tons)','Tonalité après pitch','Tempo (%)','Verdict'].map(q).join(';')];
+  for(const r of FL.rows.filter(r=>r.done)){
+    if(r.err){lines.push([r.name,'','','','','','','Erreur'].map(q).join(';'));continue}
+    const e=flEval(r),k=r.key[0];
+    lines.push([r.name,e.unsure?'percussif':keyName(k.pc,k.minor),e.unsure?'':camelot(k.pc,k.minor),r.bpm?f1(r.bpm.bpm):'',e.pitch===null?'':e.pitch,e.pitch?keyName(e.target,k.minor):'',e.pct===null?'':f1(e.pct),e.verdict].map(q).join(';'));
+  }
+  const proj=fromId($('flKey').value);
+  saveBlob(new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv'}),`samples_${keyName(proj.pc,proj.minor)}_${String($('flBpm').value).replace(',','.')}bpm.csv`);
+};
+const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u){let c=~0;for(let i=0;i<u.length;i++)c=CRCT[(c^u[i])&255]^(c>>>8);return (~c)>>>0}
+async function makeZip(entries,onp){
+  const te=new TextEncoder(),parts=[],central=[];let off=0,i=0;
+  for(const en of entries){
+    const data=new Uint8Array(await en.file.arrayBuffer()),nm=te.encode(en.name),crc=crc32(data);
+    const h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(12,0x21,true);
+    h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,nm.length,true);
+    parts.push(h.buffer,nm,data);
+    const c=new DataView(new ArrayBuffer(46));
+    c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(14,0x21,true);
+    c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+    central.push(c.buffer,nm);off+=30+nm.length+data.length;onp&&onp(++i/entries.length);
+  }
+  const cs=central.reduce((a,b)=>a+b.byteLength,0),end=new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true);end.setUint16(8,entries.length,true);end.setUint16(10,entries.length,true);end.setUint32(12,cs,true);end.setUint32(16,off,true);
+  return new Blob([...parts,...central,end.buffer],{type:'application/zip'});
+}
+$('flZip').onclick=async()=>{
+  const ok=FL.rows.filter(r=>r.done&&!r.err);if(!ok.length)return;
+  const total=ok.reduce((a,r)=>a+r.file.size,0);
+  if(total>3.5e9){$('flStatus').textContent='Trop volumineux pour un seul .zip (plus de 3,5 Go) : analyse moins de fichiers à la fois.';return}
+  const used=new Set(),entries=ok.map(r=>{
+    const m=r.name.match(/^(.*?)(\.[^.]+)?$/),base=m[1],ext=m[2]||'',k=r.key[0],tags=[];
+    if(!isUnsure(r.key))tags.push(keyName(k.pc,k.minor));
+    if(r.bpm)tags.push(Math.round(r.bpm.bpm)+'bpm');
+    let nm=base+(tags.length?'_'+tags.join('_'):'')+ext,i=2;
+    while(used.has(nm.toLowerCase()))nm=base+'_'+(i++)+(tags.length?'_'+tags.join('_'):'')+ext;
+    used.add(nm.toLowerCase());return {name:nm,file:r.file};
+  });
+  $('flZip').disabled=true;
+  try{const z=await makeZip(entries,p=>{$('flStatus').textContent='Création du .zip… '+Math.round(p*100)+' %'});
+    saveBlob(z,'samples_renommes.zip');$('flStatus').textContent=`.zip créé : ${entries.length} copie${entries.length>1?'s':''} renommée${entries.length>1?'s':''} (tes originaux ne sont pas modifiés).`}
+  catch(err){$('flStatus').textContent='Erreur : '+err.message}
+  $('flZip').disabled=false;
+};
+$('flClear').onclick=()=>{FL.rows=[];FL.queue=[];flRender()};
+flRender();
 
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&S.origBuf&&!/INPUT|SELECT|BUTTON/.test(e.target.tagName)&&e.target.id!=='drop'&&!e.target.closest('.slot')){e.preventDefault();$('play').click()}});
 updateUI();
